@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PadhAI – Smart Learning</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script>
+window.addEventListener('load', function(){
+  if(typeof pdfjsLib !== 'undefined'){
+    // Use fake worker to avoid CORS/worker issues on all browsers
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+  }
+});
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050508;--s1:#0c0c14;--s2:#12121e;--s3:#18182a;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.1);
+  --p:#7c3aed;--p2:#a78bfa;--p3:#c4b5fd;
+  --g:#f59e0b;--g2:#fcd34d;
+  --ok:#22c55e;--warn:#f59e0b;--err:#ef4444;
+  --t1:#f8fafc;--t2:#94a3b8;--t3:#475569;
+  --r:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(124,58,237,0.15),transparent);pointer-events:none;z-index:0}
+
+.page{display:none;position:relative;z-index:1}
+.page.on{display:block}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:99;display:flex;align-items:center;justify-content:space-between;padding:0.9rem 5%;background:rgba(5,5,8,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--b1)}
+.logo{font-size:1.3rem;font-weight:900;background:linear-gradient(135deg,var(--p2),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;letter-spacing:-0.5px}
+.nav-r{display:flex;align-items:center;gap:0.6rem}
+.nb{background:none;border:1px solid var(--b2);color:var(--t2);padding:0.45rem 1rem;border-radius:50px;font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:500;cursor:pointer;transition:all 0.2s}
+.nb:hover{border-color:var(--p2);color:var(--p2)}
+.nb.fill{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+.nb.fill:hover{background:#6d28d9}
+.nu{font-size:0.78rem;color:var(--t3)}
+
+/* HERO */
+.hero{padding:6rem 5% 4rem;text-align:center;min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hbadge{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.25);color:var(--p2);padding:0.35rem 1rem;border-radius:50px;font-size:0.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:1.8rem}
+.hbadge::before{content:'●';font-size:0.5rem;color:var(--ok);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.hero h1{font-size:clamp(2.8rem,7vw,5rem);font-weight:900;line-height:1.05;letter-spacing:-2px;margin-bottom:1.2rem}
+.hero h1 .w1{color:#fff}
+.hero h1 .w2{background:linear-gradient(135deg,var(--p2),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--t2);font-size:1rem;max-width:480px;line-height:1.7;margin-bottom:2.5rem}
+.hbtns{display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap}
+.hb1{padding:0.85rem 2rem;border-radius:50px;border:none;background:linear-gradient(135deg,var(--p),#5b21b6);color:#fff;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 0 25px rgba(124,58,237,0.35)}
+.hb1:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(124,58,237,0.5)}
+.hb2{padding:0.85rem 2rem;border-radius:50px;border:1px solid var(--b2);background:none;color:var(--t1);font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:500;cursor:pointer;transition:all 0.2s}
+.hb2:hover{border-color:var(--t2)}
+.hstats{display:flex;gap:2.5rem;justify-content:center;margin-top:3.5rem;flex-wrap:wrap}
+.hs .n{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--p2),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hs .l{font-size:0.7rem;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-top:0.2rem}
+
+/* FEATURES */
+.feats{padding:3rem 5%;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;max-width:960px;margin:0 auto}
+.fc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:1.5rem;transition:all 0.2s}
+.fc:hover{border-color:rgba(124,58,237,0.25);transform:translateY(-3px)}
+.fc .fi{font-size:1.8rem;margin-bottom:0.8rem}
+.fc h3{font-size:0.9rem;font-weight:700;margin-bottom:0.4rem}
+.fc p{font-size:0.78rem;color:var(--t2);line-height:1.6}
+
+/* AUTH */
+.aw{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+.ac{background:var(--s1);border:1px solid var(--b1);border-radius:20px;padding:2.5rem;width:100%;max-width:400px}
+.al{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--p2),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:0.3rem;letter-spacing:-0.5px}
+.as{text-align:center;color:var(--t3);font-size:0.82rem;margin-bottom:1.8rem}
+.atabs{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:1.5rem;gap:3px}
+.atab{flex:1;padding:0.55rem;border:none;background:none;color:var(--t3);font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;border-radius:8px;transition:all 0.2s}
+.atab.on{background:var(--s2);color:var(--t1)}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:0.7rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.45rem}
+.fg input{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:0.75rem 0.9rem;color:var(--t1);font-family:'Inter',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s}
+.fg input:focus{border-color:var(--p)}
+.ba{width:100%;padding:0.85rem;background:linear-gradient(135deg,var(--p),#5b21b6);border:none;border-radius:10px;color:#fff;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:0.5rem;transition:all 0.2s}
+.ba:hover{opacity:0.9}
+.tri{background:rgba(124,58,237,0.07);border:1px solid rgba(124,58,237,0.15);border-radius:9px;padding:0.75rem 1rem;font-size:0.75rem;color:var(--p2);margin-top:1rem;text-align:center;line-height:1.5}
+.back{display:block;text-align:center;margin-top:1rem;background:none;border:none;color:var(--t3);font-size:0.75rem;cursor:pointer}
+
+/* DASH */
+.dash{padding:1.8rem 5%}
+.dh{margin-bottom:1.5rem}
+.dh h2{font-size:1.4rem;font-weight:800;letter-spacing:-0.5px}
+.dh p{color:var(--t2);font-size:0.82rem;margin-top:0.2rem}
+
+/* BANNER */
+.banner{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.banner.exp{border-color:rgba(239,68,68,0.2);background:rgba(239,68,68,0.04)}
+.bh4{font-size:0.88rem;font-weight:700;margin-bottom:0.15rem}
+.bp{font-size:0.75rem;color:var(--t2)}
+.bug{background:linear-gradient(135deg,var(--g),#f97316);border:none;color:#000;padding:0.55rem 1.2rem;border-radius:50px;font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all 0.2s}
+.bug:hover{transform:translateY(-1px)}
+
+/* TRIES */
+.tries{display:flex;align-items:center;gap:0.8rem;background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:0.8rem 1rem;margin-bottom:1.2rem}
+.tdots{display:flex;gap:0.35rem}
+.td{width:10px;height:10px;border-radius:50%;background:var(--p);box-shadow:0 0 6px var(--p)}
+.td.u{background:var(--b2);box-shadow:none}
+.ti{font-size:0.78rem;color:var(--t2)}
+.ti strong{color:var(--t1)}
+
+/* INPUT CARD */
+.ic{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:1.5rem;margin-bottom:1.2rem}
+.ic h3{font-size:0.92rem;font-weight:700;margin-bottom:1rem}
+.itabs{display:flex;gap:0.4rem;margin-bottom:1rem;flex-wrap:wrap}
+.itab{padding:0.45rem 0.85rem;border:1px solid var(--b1);border-radius:50px;background:none;color:var(--t2);font-family:'Inter',sans-serif;font-size:0.73rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.itab.on{border-color:var(--p);background:rgba(124,58,237,0.1);color:var(--p2)}
+.ipanel{display:none}
+.ipanel.on{display:block}
+
+/* Upload */
+.uz{border:2px dashed rgba(124,58,237,0.25);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;position:relative}
+.uz:hover,.uz.drag{border-color:var(--p);background:rgba(124,58,237,0.04)}
+.uz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uz .ui{font-size:2rem;margin-bottom:0.6rem}
+.uz h4{font-size:0.85rem;font-weight:600;margin-bottom:0.25rem}
+.uz p{font-size:0.72rem;color:var(--t3)}
+.fprev{display:none;align-items:center;gap:0.7rem;background:rgba(34,197,94,0.05);border:1px solid rgba(34,197,94,0.15);border-radius:9px;padding:0.7rem 0.9rem;margin-top:0.7rem}
+.fprev.on{display:flex}
+.fn{font-size:0.82rem;font-weight:600;flex:1}
+.fs{font-size:0.7rem;color:var(--t3)}
+.frm{background:none;border:none;color:var(--t3);cursor:pointer;font-size:0.95rem}
+
+/* Scanner */
+.sc-wrap{text-align:center}
+.sc-cnt{font-size:0.75rem;color:var(--t2);margin-bottom:0.6rem}
+.sc-prev{display:flex;flex-wrap:wrap;gap:0.4rem;justify-content:center;margin:0.6rem 0;min-height:40px}
+.sth{width:52px;height:70px;border-radius:5px;object-fit:cover;border:2px solid var(--p)}
+.scb{background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);color:var(--p2);padding:0.6rem 1.2rem;border-radius:9px;font-family:'Inter',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.scb:hover{background:rgba(124,58,237,0.15)}
+.sc-note{font-size:0.7rem;color:var(--t3);margin-top:0.5rem}
+
+/* Inputs */
+textarea{width:100%;min-height:110px;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:0.75rem 0.9rem;color:var(--t1);font-family:'Inter',sans-serif;font-size:0.82rem;resize:vertical;outline:none;transition:border-color 0.2s;line-height:1.6}
+textarea:focus{border-color:var(--p)}
+input.ti2{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:0.75rem 0.9rem;color:var(--t1);font-family:'Inter',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s}
+input.ti2:focus{border-color:var(--p)}
+.inote{font-size:0.7rem;color:var(--t3);margin-top:0.4rem}
+
+/* Settings */
+.sr{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:1rem}
+@media(max-width:480px){.sr{grid-template-columns:1fr}}
+.sg label{display:block;font-size:0.68rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.4rem}
+.sg select{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:0.65rem 0.8rem;color:var(--t1);font-family:'Inter',sans-serif;font-size:0.82rem;outline:none;cursor:pointer}
+.sg select option{background:var(--s2)}
+.dr{margin-top:1rem}
+.dr label{display:block;font-size:0.68rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem}
+.dbs{display:flex;gap:0.5rem;flex-wrap:wrap}
+.db{flex:1;min-width:75px;padding:0.65rem 0.4rem;border:2px solid var(--b1);border-radius:9px;background:none;color:var(--t2);font-family:'Inter',sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center}
+.db em{display:block;font-size:1rem;font-style:normal;margin-bottom:0.2rem}
+.db[data-d=easy].on{border-color:var(--ok);background:rgba(34,197,94,0.08);color:var(--ok)}
+.db[data-d=medium].on{border-color:var(--warn);background:rgba(245,158,11,0.08);color:var(--warn)}
+.db[data-d=hard].on{border-color:var(--err);background:rgba(239,68,68,0.08);color:var(--err)}
+.divhr{height:1px;background:var(--b1);margin:1rem 0}
+
+/* Generate */
+.bgen{width:100%;padding:0.9rem;background:linear-gradient(135deg,var(--p),#5b21b6);border:none;border-radius:10px;color:#fff;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:1.2rem;position:relative;overflow:hidden;transition:all 0.25s}
+.bgen:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 25px rgba(124,58,237,0.4)}
+.bgen:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.shim{position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent);animation:sh 2s infinite}
+@keyframes sh{to{left:100%}}
+
+/* Loading */
+.ld{display:none;text-align:center;padding:2.5rem}
+.ld.on{display:block}
+.lr{width:44px;height:44px;border:3px solid var(--b1);border-top-color:var(--p);border-radius:50%;animation:spin 0.75s linear infinite;margin:0 auto 1.2rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lt{font-size:0.85rem;color:var(--t2)}
+
+/* Quiz */
+.qw{display:none}
+.qw.on{display:block}
+.qtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem;flex-wrap:wrap;gap:0.6rem}
+.qbs{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center}
+.qbadge{padding:0.25rem 0.7rem;border-radius:50px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.qbadge.easy{background:rgba(34,197,94,0.1);color:var(--ok);border:1px solid rgba(34,197,94,0.2)}
+.qbadge.medium{background:rgba(245,158,11,0.1);color:var(--warn);border:1px solid rgba(245,158,11,0.2)}
+.qbadge.hard{background:rgba(239,68,68,0.1);color:var(--err);border:1px solid rgba(239,68,68,0.2)}
+.qbadge.info{background:rgba(124,58,237,0.08);color:var(--p2);border:1px solid rgba(124,58,237,0.15)}
+.brst{background:none;border:1px solid var(--b1);color:var(--t2);padding:0.45rem 0.9rem;border-radius:8px;font-family:'Inter',sans-serif;font-size:0.75rem;cursor:pointer;transition:all 0.2s}
+.brst:hover{border-color:var(--t2)}
+.pb{height:3px;background:var(--b1);border-radius:2px;margin-bottom:1.2rem;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--p),var(--g));border-radius:2px;transition:width 0.35s}
+
+/* Question */
+.qcard{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:1.4rem;margin-bottom:0.9rem;animation:fu 0.3s ease}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.qn{font-size:0.65rem;font-weight:700;color:var(--p2);text-transform:uppercase;letter-spacing:2px;margin-bottom:0.6rem}
+.qt{font-size:0.92rem;font-weight:600;line-height:1.6;margin-bottom:1.1rem}
+.opts{display:flex;flex-direction:column;gap:0.45rem}
+.opt{display:flex;align-items:center;gap:0.65rem;padding:0.65rem 0.85rem;border:1px solid var(--b1);border-radius:9px;cursor:pointer;transition:all 0.15s;background:var(--s2)}
+.opt:hover{border-color:rgba(124,58,237,0.3)}
+.opt.sel{border-color:var(--p);background:rgba(124,58,237,0.25);border-width:2px}
+.opt.cor{border-color:var(--ok);background:rgba(34,197,94,0.06)}
+.opt.wrg{border-color:var(--err);background:rgba(239,68,68,0.05)}
+.ol{width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:800;flex-shrink:0;transition:all 0.15s}
+.opt.sel .ol{background:var(--p);color:#fff;box-shadow:0 0 8px var(--p)}
+.opt.cor .ol{background:var(--ok);color:#fff}
+.opt.wrg .ol{background:var(--err);color:#fff}
+.ot{font-size:0.82rem;line-height:1.4}
+.exp{margin-top:0.7rem;padding:0.65rem 0.85rem;background:rgba(124,58,237,0.05);border:1px solid rgba(124,58,237,0.1);border-radius:8px;font-size:0.75rem;color:var(--t2);line-height:1.6;display:none}
+.exp.on{display:block}
+.exp strong{color:var(--p2)}
+
+/* Check */
+.bchk{background:linear-gradient(135deg,var(--ok),#16a34a);border:none;border-radius:9px;padding:0.75rem 1.8rem;color:#fff;font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all 0.2s;display:none;margin-top:0.9rem}
+.bchk.on{display:block}
+.bchk:hover{transform:translateY(-1px)}
+
+/* Score */
+.sc{display:none;background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:2rem;text-align:center;margin-top:0.9rem;animation:fu 0.4s ease}
+.sc.on{display:block}
+.sring{width:90px;height:90px;margin:0 auto 1.2rem;position:relative}
+.sring svg{transform:rotate(-90deg)}
+.spct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:900;color:var(--p2)}
+.sc h3{font-size:1.2rem;font-weight:800;margin-bottom:0.3rem}
+.sc p{color:var(--t2);font-size:0.82rem;margin-bottom:1.2rem}
+.sns{display:flex;gap:1.8rem;justify-content:center;margin-bottom:1.2rem}
+.sn .n{font-size:1.6rem;font-weight:900}
+.sn .l{font-size:0.65rem;color:var(--t3);text-transform:uppercase;letter-spacing:1px}
+.sn.c .n{color:var(--ok)}
+.sn.w .n{color:var(--err)}
+
+/* History */
+.hp{padding:1.8rem 5%}
+.hp h2{font-size:1.3rem;font-weight:800;margin-bottom:1.2rem;letter-spacing:-0.5px}
+.hcard{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:1rem 1.1rem;margin-bottom:0.7rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap}
+.hsco{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:800;flex-shrink:0}
+.hsco.hi{background:rgba(34,197,94,0.1);color:var(--ok);border:2px solid rgba(34,197,94,0.25)}
+.hsco.mi{background:rgba(245,158,11,0.1);color:var(--warn);border:2px solid rgba(245,158,11,0.25)}
+.hsco.lo{background:rgba(239,68,68,0.1);color:var(--err);border:2px solid rgba(239,68,68,0.25)}
+.hi2{flex:1}
+.htop{font-size:0.85rem;font-weight:600;margin-bottom:0.15rem}
+.hme{font-size:0.68rem;color:var(--t3)}
+.hbdg{font-size:0.65rem;font-weight:700;padding:0.2rem 0.55rem;border-radius:50px}
+.empty{text-align:center;padding:2.5rem;color:var(--t3)}
+.empty .ei{font-size:2.5rem;margin-bottom:0.8rem}
+
+/* Modal */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.mo.on{display:flex}
+.md{background:var(--s1);border:1px solid var(--b1);border-radius:18px;padding:1.8rem;width:100%;max-width:380px;position:relative;animation:fu 0.3s ease}
+.md h3{font-size:1.1rem;font-weight:800;margin-bottom:0.25rem}
+.md>p{color:var(--t2);font-size:0.8rem;margin-bottom:1.2rem}
+.pbox{background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(124,58,237,0.08));border:1px solid rgba(245,158,11,0.15);border-radius:12px;padding:1.2rem;text-align:center;margin-bottom:1.2rem}
+.pbox .pr{font-size:2.2rem;font-weight:900;color:var(--g)}
+.pbox .pd{font-size:0.78rem;color:var(--t2);margin-top:0.15rem}
+.pfl{list-style:none;margin-bottom:1.2rem}
+.pfl li{font-size:0.78rem;padding:0.25rem 0;color:var(--t2);display:flex;align-items:center;gap:0.4rem}
+.pfl li::before{content:'✓';color:var(--ok);font-weight:800;font-size:0.8rem}
+.bpay{width:100%;padding:0.85rem;background:linear-gradient(135deg,var(--g),#f97316);border:none;border-radius:10px;color:#000;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.2s}
+.bpay:hover{transform:translateY(-1px)}
+.mclo{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--t3);font-size:1.1rem;cursor:pointer}
+.mnote{font-size:0.68rem;color:var(--t3);text-align:center;margin-top:0.6rem}
+
+/* Toast */
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;background:var(--s2);border:1px solid var(--b2);border-radius:10px;padding:0.7rem 1rem;font-size:0.78rem;z-index:999;transform:translateY(60px);opacity:0;transition:all 0.25s;max-width:260px;line-height:1.4}
+.toast.on{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(34,197,94,0.3);color:var(--ok)}
+.toast.er{border-color:rgba(239,68,68,0.3);color:var(--err)}
+.toast.in{border-color:rgba(124,58,237,0.3);color:var(--p2)}
+
+@media(max-width:580px){nav{padding:0.8rem 4%}.hero{padding:4rem 4% 2rem}.dash,.hp{padding:1.2rem 4%}.feats{padding:1.5rem 4%}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="page on" id="pg-home">
+  <nav>
+    <div class="logo" onclick="go('pg-home')">PadhAI</div>
+    <div class="nav-r">
+      <button class="nb" onclick="goAuth('login')">Login</button>
+      <button class="nb fill" onclick="goAuth('signup')">Try For Free</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hbadge">🤖 AI Powered · Made For India</div>
+    <h1><span class="w1">Generate Questions</span><br/><span class="w2">From Your Own Books</span></h1>
+    <p>Upload a PDF, scan your book pages or type a topic — AI creates objective questions instantly in any Indian language.</p>
+    <div class="hbtns">
+      <button class="hb1" onclick="goAuth('signup')">🚀 Start Free Trial</button>
+      <button class="hb2" onclick="goAuth('login')">Login</button>
+    </div>
+    <div class="hstats">
+      <div class="hs"><div class="n">7 Days</div><div class="l">Free Trial</div></div>
+      <div class="hs"><div class="n">3 Levels</div><div class="l">Difficulty</div></div>
+      <div class="hs"><div class="n">22+</div><div class="l">Languages</div></div>
+      <div class="hs"><div class="n">₹99</div><div class="l">3 Months</div></div>
+    </div>
+  </div>
+  <div class="feats">
+    <div class="fc"><div class="fi">📸</div><h3>Built-in Scanner</h3><p>Scan up to 20 book pages with your phone camera. AI reads them all and builds questions.</p></div>
+    <div class="fc"><div class="fi">🎯</div><h3>3 Difficulty Levels</h3><p>Easy, Medium or Hard — practice exactly the way your exam demands.</p></div>
+    <div class="fc"><div class="fi">🌐</div><h3>All Indian Languages</h3><p>Hindi, English, Tamil, Telugu, Bengali and 17 more — questions in any language you pick.</p></div>
+    <div class="fc"><div class="fi">📊</div><h3>Score History</h3><p>Every quiz score and topic is saved. Review your progress at any time.</p></div>
+    <div class="fc"><div class="fi">🔒</div><h3>Privacy First</h3><p>Your PDF is deleted after the quiz. Only your score stays — nothing else.</p></div>
+    <div class="fc"><div class="fi">💰</div><h3>Just ₹99 / 3 Months</h3><p>Pay once, use unlimited for 3 months. No auto-deductions. Renew only when you want.</p></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="page" id="pg-auth">
+  <div class="aw">
+    <div class="ac">
+      <div class="al">PadhAI</div>
+      <div class="as">Learn Smart. Score High. 🌟</div>
+      <div class="atabs">
+        <button class="atab on" id="t-login" onclick="stab('login')">Login</button>
+        <button class="atab" id="t-signup" onclick="stab('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="f-login">
+        <div id="login-step1">
+          <div class="fg"><label>Email</label><input type="email" id="le" placeholder="your@email.com"/></div>
+          <div class="fg"><label>Password</label><input type="password" id="lp" placeholder="Enter password"/></div>
+          <button class="ba" onclick="doLogin()">Login →</button>
+        </div>
+        <!-- OTP Step -->
+        <div id="login-step2" style="display:none">
+          <div style="text-align:center;margin-bottom:1rem">
+            <div style="font-size:2rem">📧</div>
+            <div style="font-size:0.88rem;font-weight:600;margin:0.5rem 0">OTP bheja gaya!</div>
+            <div style="font-size:0.75rem;color:var(--t3)" id="otp-email-show"></div>
+          </div>
+          <div class="fg"><label>6-Digit OTP</label><input type="number" id="otp-input" placeholder="123456" maxlength="6" style="font-size:1.5rem;text-align:center;letter-spacing:8px"/></div>
+          <button class="ba" onclick="verifyOTP()">Verify OTP →</button>
+          <button onclick="resendOTP()" style="width:100%;padding:0.5rem;background:none;border:none;color:var(--t3);font-size:0.78rem;cursor:pointer;margin-top:0.5rem">OTP nahi aaya? Resend karo</button>
+          <button onclick="backToLogin()" style="width:100%;padding:0.5rem;background:none;border:none;color:var(--t3);font-size:0.75rem;cursor:pointer">← Wapas Login</button>
+        </div>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="f-signup" style="display:none">
+        <div class="fg"><label>Full Name</label><input type="text" id="sn" placeholder="Your name"/></div>
+        <div class="fg"><label>Email</label><input type="email" id="se" placeholder="your@email.com"/></div>
+        <div class="fg"><label>Password</label><input type="password" id="sp" placeholder="Min 6 characters"/></div>
+        <button class="ba" onclick="doSignup()">Create Account →</button>
+        <div class="tri">🎉 7 days FREE trial · 10 quizzes/day · No card needed</div>
+      </div>
+      <button class="back" onclick="go('pg-home')">← Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="pg-dash">
+  <nav>
+    <div style="display:flex;align-items:center;gap:0.7rem">
+      <div class="logo">PadhAI</div>
+    </div>
+    <div class="nav-r">
+      <button class="nb" onclick="go('pg-hist')">History</button>
+      <!-- Profile Icon -->
+      <div id="profile-icon" onclick="toggleProfile()" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),#f59e0b);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:800;color:#fff;cursor:pointer;flex-shrink:0;position:relative" title="Profile"></div>
+    </div>
+  </nav>
+  <!-- Profile Dropdown -->
+  <div id="profile-dropdown" style="display:none;position:fixed;top:60px;right:1rem;background:var(--s1);border:1px solid var(--b2);border-radius:14px;padding:1.2rem;min-width:220px;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,0.4)">
+    <div style="text-align:center;margin-bottom:1rem">
+      <div id="pd-avatar" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--p),#f59e0b);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;margin:0 auto 0.6rem"></div>
+      <div id="pd-name" style="font-size:0.95rem;font-weight:700"></div>
+      <div id="pd-email" style="font-size:0.72rem;color:var(--t3);margin-top:0.2rem"></div>
+    </div>
+    <div style="background:var(--s2);border-radius:9px;padding:0.8rem;margin-bottom:0.8rem">
+      <div id="pd-plan" style="font-size:0.78rem;text-align:center"></div>
+      <div id="pd-days" style="font-size:0.72rem;color:var(--t3);text-align:center;margin-top:0.3rem"></div>
+    </div>
+    <button onclick="doLogout()" style="width:100%;padding:0.6rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:8px;color:var(--err);font-family:'Inter',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer">Logout</button>
+    <button onclick="toggleProfile()" style="width:100%;padding:0.4rem;background:none;border:none;color:var(--t3);font-size:0.75rem;cursor:pointer;margin-top:0.4rem">Close ✕</button>
+  </div>
+  <div class="dash">
+    <div class="dh">
+      <h2 id="dg">Welcome! 👋</h2>
+      <p id="ds"></p>
+    </div>
+    <div class="banner" id="banner">
+      <div><div class="bh4" id="bt"></div><div class="bp" id="bd"></div></div>
+      <button class="bug" id="bb" onclick="showPay()">⭐ Upgrade ₹99</button>
+    </div>
+    <div class="tries" id="tries">
+      <div class="tdots" id="tdots"></div>
+      <div class="ti"><strong id="tleft">2</strong> quizzes left today</div>
+    </div>
+    <div class="ic">
+      <h3>📚 Choose Your Content</h3>
+      <div class="itabs">
+        <button class="itab on" onclick="sInput('pdf',this)">📄 PDF Upload</button>
+        <button class="itab" onclick="sInput('scan',this)">📸 Scanner</button>
+        <button class="itab" onclick="sInput('text',this)">✍️ Paste Text</button>
+        <button class="itab" onclick="sInput('topic',this)">🔍 Topic</button>
+      </div>
+      <!-- PDF -->
+      <div class="ipanel on" id="p-pdf">
+        <div class="uz" id="dz">
+          <input type="file" id="fi" accept=".pdf,.txt,.doc,.docx"/>
+          <div class="ui">📂</div>
+          <h4>Drop file here or click to browse</h4>
+          <p>PDF, TXT, DOC · Max 20MB (Trial) / 50MB (Paid)</p>
+        </div>
+        <div class="fprev" id="fp">
+          <span>📄</span>
+          <div style="flex:1"><div class="fn" id="fpn"></div><div class="fs" id="fps"></div></div>
+          <button class="frm" onclick="remFile()">✕</button>
+        </div>
+      </div>
+      <!-- Scanner -->
+      <div class="ipanel" id="p-scan">
+        <div class="sc-wrap">
+          <div class="sc-cnt" id="scnt">0 / 20 pages scanned</div>
+          <div class="sc-prev" id="sprev"></div>
+          <input type="file" id="ci" accept="image/*" capture="environment" style="display:none" multiple onchange="handleScan(this)"/>
+          <button class="scb" onclick="document.getElementById('ci').click()">📸 Scan a Page</button>
+          <p class="sc-note">Scan pages one by one — AI will read all of them</p>
+          <button class="scb" id="clrs" onclick="clrScan()" style="display:none;margin-top:0.5rem;border-color:rgba(239,68,68,0.3);color:var(--err)">🗑️ Clear All</button>
+        </div>
+      </div>
+      <!-- Text -->
+      <div class="ipanel" id="p-text">
+        <textarea id="ti" placeholder="Paste your content here (min 100 chars)&#10;&#10;Copy notes from your book or type anything — AI will create questions from it."></textarea>
+      </div>
+      <!-- Topic -->
+      <div class="ipanel" id="p-topic">
+        <input class="ti2" type="text" id="toi" placeholder="e.g. SSC GK Indian History, UPSC Geography, NEET Biology..."/>
+        <p class="inote">AI generates standard questions on this topic — no PDF needed!</p>
+      </div>
+      <div class="divhr"></div>
+      <div class="dr">
+        <label>Difficulty Level</label>
+        <div class="dbs">
+          <button class="db on" data-d="easy" onclick="setD(this)"><em>🟢</em>Easy</button>
+          <button class="db" data-d="medium" onclick="setD(this)"><em>🟡</em>Medium</button>
+          <button class="db" data-d="hard" onclick="setD(this)"><em>🔴</em>Hard</button>
+        </div>
+      </div>
+      <div class="sr">
+        <div class="sg"><label>Questions</label>
+          <select id="qn"><option value="5">5 Questions</option><option value="8">8 Questions</option><option value="10">10 Questions</option><option value="15">15 Questions</option></select>
+        </div>
+        <div class="sg"><label>Language</label>
+          <select id="ql">
+            <option>Hindi</option><option>English</option><option>Hinglish</option><option>Tamil</option><option>Telugu</option><option>Bengali</option><option>Marathi</option><option>Gujarati</option><option>Kannada</option><option>Malayalam</option><option>Punjabi</option><option>Odia</option><option>Urdu</option>
+          </select>
+        </div>
+      </div>
+      <button class="bgen" id="gbtn" onclick="genQuiz()"><div class="shim"></div>✨ Generate Questions</button>
+    </div>
+    <div class="ld" id="ld"><div class="lr"></div><div class="lt" id="ltxt">Reading your content...</div></div>
+    <div class="qw" id="qw">
+      <div class="qtop">
+        <div class="qbs">
+          <span class="qbadge" id="dbadge">Easy</span>
+          <span class="qbadge info" id="lbadge"></span>
+          <span class="qbadge info" id="cbadge"></span>
+        </div>
+        <button class="brst" onclick="resetQ()">🔄 New Quiz</button>
+      </div>
+      <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+      <div id="qcon"></div>
+      <button class="bchk on" id="ckbtn" onclick="checkAll()">✅ Check Answers</button>
+      <div class="sc" id="scard">
+        <div class="sring">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="var(--b1)" stroke-width="6"/>
+            <circle cx="45" cy="45" r="38" fill="none" stroke="url(#sg)" stroke-width="6" stroke-linecap="round" id="scirc" stroke-dasharray="238.8" stroke-dashoffset="238.8"/>
+            <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#7c3aed"/><stop offset="100%" style="stop-color:#f59e0b"/></linearGradient></defs>
+          </svg>
+          <div class="spct" id="spct">0%</div>
+        </div>
+        <h3 id="stit"></h3>
+        <p id="smsg"></p>
+        <div class="sns">
+          <div class="sn c"><div class="n" id="scor">0</div><div class="l">Correct ✓</div></div>
+          <div class="sn w"><div class="n" id="swrg">0</div><div class="l">Wrong ✗</div></div>
+        </div>
+        <div id="result-student" style="margin:0.8rem 0;padding:0.6rem 1rem;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.15);border-radius:9px;font-size:0.82rem;color:var(--p2)"></div>
+        <button class="bgen" onclick="resetQ()" style="max-width:200px;margin:0 auto">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="pg-hist">
+  <nav>
+    <div class="logo">PadhAI</div>
+    <div class="nav-r">
+      <button class="nb" onclick="go('pg-dash')">← Dashboard</button>
+      <button class="nb" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="hp">
+    <h2>📊 Quiz History</h2>
+    <div id="hlist"></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="mo" id="pmo">
+  <div class="md">
+    <button class="mclo" onclick="hidePay()">✕</button>
+    <h3>⭐ PadhAI Premium</h3>
+    <p>Unlimited quizzes, score history and much more!</p>
+    <div class="pbox"><div class="pr">₹99</div><div class="pd">3 Months Access</div></div>
+    <ul class="pfl">
+      <li>Unlimited daily quizzes</li>
+      <li>50MB file upload</li>
+      <li>Score + History saved</li>
+      <li>All 22+ languages</li>
+      <li>No ads</li>
+      <li>Manual renewal — your choice</li>
+    </ul>
+    <button class="bpay" onclick="doPay()">💳 Pay Now ₹99</button>
+    <p class="mnote">No auto-deductions · Renew only when you want</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════
+// KEYS — APNI KEYS YAHAN LAGAO
+// ══════════════════════════════════
+const C = {
+  GK: 'AIzaSyDU8aV5Q2N2PwyEFdJFn19aqChzfllXQsE',
+  SU: 'https://fvyrofizsmrjjezhwxuw.supabase.co',
+  SK: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2eXJvZml6c21yamplemh3eHV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3NjcxMTEsImV4cCI6MjA5NTM0MzExMX0.XbunLMWf-BK8tJusF7EE3Yt5YMyLD7L_Qqd8p7mnjN8',
+  TDAYS: 7,
+  TLIMIT: 10,
+  MFTRIAL: 20*1024*1024,
+  MFPAID: 50*1024*1024,
+};
+
+let CU=null,UD=null,DIFF='easy',CONTENT='',PAGES=[],PDF_IMAGES=[],QS=[],ANS={},DONE=false,MODE='pdf';
+
+// SUPABASE
+const SB={
+  h(){return{'apikey':C.SK,'Authorization':'Bearer '+C.SK,'Content-Type':'application/json','Prefer':'return=representation'}},
+  async q(p,m='GET',b=null){
+    const o={method:m,headers:this.h()};
+    if(b)o.body=JSON.stringify(b);
+    const r=await fetch(C.SU+p,o);
+    if(r.status===204)return null;
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.message||'DB Error');
+    return d;
+  },
+  async signup(e,p,n){
+    const r=await fetch(C.SU+'/auth/v1/signup',{method:'POST',headers:{'apikey':C.SK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p,data:{name:n}})});
+    return r.json();
+  },
+  async signin(e,p){
+    const r=await fetch(C.SU+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':C.SK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
+    return r.json();
+  },
+  async me(t){
+    const r=await fetch(C.SU+'/auth/v1/user',{headers:{'apikey':C.SK,'Authorization':'Bearer '+t}});
+    return r.json();
+  }
+};
+
+// PAGE NAV
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+  if(id==='pg-hist')loadHist();
+}
+function goAuth(t){go('pg-auth');stab(t)}
+function stab(t){
+  document.getElementById('t-login').classList.toggle('on',t==='login');
+  document.getElementById('t-signup').classList.toggle('on',t==='signup');
+  document.getElementById('f-login').style.display=t==='login'?'block':'none';
+  document.getElementById('f-signup').style.display=t==='signup'?'block':'none';
+}
+
+// AUTH
+async function doSignup(){
+  const n=document.getElementById('sn').value.trim();
+  const e=document.getElementById('se').value.trim();
+  const p=document.getElementById('sp').value;
+  if(!n||!e||!p)return toast('Please fill all fields!','er');
+  if(p.length<6)return toast('Password must be at least 6 characters!','er');
+  try{
+    const r=await SB.signup(e,p,n);
+    if(r.error)return toast(r.error.message,'er');
+    toast('Account created! Please login 🎉','ok');
+    stab('login');
+  }catch(e){toast('Error: '+e.message,'er')}
+}
+// OTP storage
+let OTP_CODE='';
+let OTP_TOKEN='';
+let OTP_EMAIL='';
+
+async function doLogin(){
+  const e=document.getElementById('le').value.trim();
+  const p=document.getElementById('lp').value;
+  if(!e||!p)return toast('Please enter email and password!','er');
+  try{
+    const r=await SB.signin(e,p);
+    if(r.error)return toast('Wrong email or password!','er');
+    // Generate OTP
+    OTP_CODE=Math.floor(100000+Math.random()*900000).toString();
+    OTP_TOKEN=r.access_token;
+    OTP_EMAIL=e;
+    // Send OTP via Supabase email
+    await sendOTPEmail(e, OTP_CODE);
+    // Show OTP step
+    document.getElementById('login-step1').style.display='none';
+    document.getElementById('login-step2').style.display='block';
+    document.getElementById('otp-email-show').textContent=e;
+    toast('OTP bheja gaya! Email check karein 📧','ok');
+  }catch(e){toast('Login error: '+e.message,'er')}
+}
+
+async function sendOTPEmail(email, otp){
+  // Use Supabase to send email via their SMTP
+  try{
+    await SB.q('/rest/v1/rpc/send_otp_email', 'POST', {email, otp});
+  }catch(e){
+    // Fallback - store in session and show in toast for testing
+    console.log('OTP (testing):', otp);
+    toast('OTP: '+otp+' (Testing mode)','in');
+  }
+}
+
+function verifyOTP(){
+  const entered=document.getElementById('otp-input').value.trim();
+  if(!entered)return toast('OTP daalo!','er');
+  if(entered===OTP_CODE){
+    toast('Verified! ✅','ok');
+    localStorage.setItem('pt',OTP_TOKEN);
+    loadDash(OTP_TOKEN);
+  } else {
+    toast('Galat OTP! Dobara try karo','er');
+  }
+}
+
+async function resendOTP(){
+  OTP_CODE=Math.floor(100000+Math.random()*900000).toString();
+  await sendOTPEmail(OTP_EMAIL, OTP_CODE);
+  toast('Naya OTP bheja gaya!','ok');
+}
+
+function backToLogin(){
+  document.getElementById('login-step1').style.display='block';
+  document.getElementById('login-step2').style.display='none';
+  OTP_CODE=''; OTP_TOKEN=''; OTP_EMAIL='';
+}
+async function loadDash(token){
+  try{
+    const u=await SB.me(token);
+    if(u.error){localStorage.removeItem('pt');return go('pg-home')}
+    CU=u;
+    await setupUD();
+    renderDash();
+    go('pg-dash');
+  }catch(e){go('pg-home')}
+}
+async function setupUD(){
+  const id=CU.id;
+  try{
+    const rows=await SB.q('/rest/v1/users?id=eq.'+id+'&select=*');
+    if(rows&&rows.length>0){UD=rows[0];return}
+    const now=new Date();
+    const te=new Date(now.getTime()+C.TDAYS*86400000);
+    const nu={id,email:CU.email,name:CU.user_metadata?.name||'Student',plan:'trial',trial_end:te.toISOString(),paid_until:null,daily_count:0,last_quiz_date:null,created_at:now.toISOString()};
+    try{const cr=await SB.q('/rest/v1/users','POST',nu);UD=Array.isArray(cr)?cr[0]:nu}catch(e){UD=nu}
+  }catch(e){UD={plan:'trial',name:CU?.user_metadata?.name||'Student',trial_end:new Date(Date.now()+C.TDAYS*86400000).toISOString(),daily_count:0,last_quiz_date:null}}
+}
+function doLogout(){
+  localStorage.removeItem('pt');CU=null;UD=null;
+  go('pg-home');toast('Logged out!','in');
+}
+
+// DASHBOARD
+function renderDash(){
+  if(!UD)return;
+  const name=UD.name||'Student';
+  const email=CU?.email||'';
+  // Profile icon
+  const initial=name.charAt(0).toUpperCase();
+  const pi=document.getElementById('profile-icon');
+  if(pi)pi.textContent=initial;
+  // Profile dropdown
+  const pda=document.getElementById('pd-avatar');
+  if(pda)pda.textContent=initial;
+  const pdn=document.getElementById('pd-name');
+  if(pdn)pdn.textContent=name;
+  const pde=document.getElementById('pd-email');
+  if(pde)pde.textContent=email;
+  const now=new Date();
+  const isPaid=UD.plan==='paid'&&UD.paid_until&&new Date(UD.paid_until)>now;
+  const isTrial=UD.plan==='trial'&&UD.trial_end&&new Date(UD.trial_end)>now;
+  // Profile plan
+  const pdplan=document.getElementById('pd-plan');
+  const pddays=document.getElementById('pd-days');
+  if(pdplan){
+    if(isPaid){
+      pdplan.innerHTML='<span style="color:#22c55e;font-weight:700">⭐ Premium Active</span>';
+      const d=Math.ceil((new Date(UD.paid_until)-now)/86400000);
+      if(pddays)pddays.textContent=d+' days remaining';
+    } else if(isTrial){
+      pdplan.innerHTML='<span style="color:#f59e0b;font-weight:700">🎯 Free Trial</span>';
+      const d=Math.ceil((new Date(UD.trial_end)-now)/86400000);
+      if(pddays)pddays.textContent=d+' days remaining';
+    } else {
+      pdplan.innerHTML='<span style="color:#ef4444;font-weight:700">⚠️ Expired</span>';
+      if(pddays)pddays.textContent='Renew for ₹99';
+    }
+  }
+  // Greeting
+  const dg=document.getElementById('dg');
+  if(dg)dg.textContent='Welcome, '+name+'! 👋';
+  const today=now.toDateString();
+  const last=UD.last_quiz_date?new Date(UD.last_quiz_date).toDateString():null;
+  if(last!==today)UD.daily_count=0;
+  if(isPaid){
+    document.getElementById('bt').textContent='⭐ Premium Active!';
+    const d=Math.ceil((new Date(UD.paid_until)-now)/86400000);
+    document.getElementById('bd').textContent=d+' days remaining. Enjoy unlimited quizzes!';
+    document.getElementById('bb').style.display='none';
+    document.getElementById('ds').textContent='Unlimited quizzes available!';
+    document.getElementById('tries').style.display='none';
+  }else if(isTrial){
+    const d=Math.ceil((new Date(UD.trial_end)-now)/86400000);
+    document.getElementById('bt').textContent='🎯 Free Trial — '+d+' days left';
+    const left=Math.max(0,C.TLIMIT-(UD.daily_count||0));
+    document.getElementById('bd').textContent='Today: '+left+' quizzes left. Upgrade for unlimited access!';
+    document.getElementById('bb').style.display='block';
+    document.getElementById('banner').classList.remove('exp');
+    document.getElementById('ds').textContent='Trial active — '+d+' days remaining';
+    renderTries(left);
+  }else{
+    document.getElementById('bt').textContent='⚠️ Access Expired!';
+    document.getElementById('bd').textContent='Renew for ₹99 to continue your access!';
+    document.getElementById('bb').textContent='🔄 Renew ₹99';
+    document.getElementById('banner').classList.add('exp');
+    document.getElementById('ds').textContent='Your account has expired';
+    document.getElementById('tries').style.display='none';
+  }
+}
+function renderTries(left){
+  document.getElementById('tries').style.display='flex';
+  const d=document.getElementById('tdots');d.innerHTML='';
+  for(let i=0;i<C.TLIMIT;i++){const e=document.createElement('div');e.className='td'+(i>=left?' u':'');d.appendChild(e)}
+  document.getElementById('tleft').textContent=left;
+}
+
+// INPUT
+function sInput(m,btn){
+  MODE=m;
+  document.querySelectorAll('.itab').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  document.querySelectorAll('.ipanel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+m).classList.add('on');
+}
+
+// FILE
+const dz=document.getElementById('dz');
+const fi=document.getElementById('fi');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])hFile(e.dataTransfer.files[0])});
+fi.addEventListener('change',e=>{if(e.target.files[0])hFile(e.target.files[0])});
+async function hFile(f){
+  const now=new Date();
+  const ip=UD?.plan==='paid'&&UD.paid_until&&new Date(UD.paid_until)>now;
+  if(f.size>(ip?C.MFPAID:C.MFTRIAL))return toast('File too large! Max '+(ip?'50':'20')+'MB','er');
+  document.getElementById('fpn').textContent=f.name;
+  document.getElementById('fps').textContent=(f.size/1024).toFixed(1)+' KB';
+  document.getElementById('fp').classList.add('on');
+  dz.style.display='none';
+  CONTENT='';
+  PDF_IMAGES=[];
+
+  if(f.type==='application/pdf'||f.name.endsWith('.pdf')){
+    toast('PDF padha ja raha hai...','in');
+    const ab=await f.arrayBuffer();
+
+    // Try PDF.js text extraction
+    if(typeof pdfjsLib!=='undefined'){
+      try{
+        const pdf=await pdfjsLib.getDocument({data:ab,useWorkerFetch:false,isEvalSupported:false,useSystemFonts:true}).promise;
+        let text='';
+        const maxPages=Math.min(pdf.numPages,15);
+        for(let i=1;i<=maxPages;i++){
+          const page=await pdf.getPage(i);
+          const tc=await page.getTextContent();
+          text+=tc.items.map(item=>item.str).join(' ')+'\n';
+          if(text.length>6000)break;
+        }
+        if(text.trim().length>100){
+          CONTENT=text.trim().substring(0,6000);
+          toast('PDF ready! ✅','ok');
+          return;
+        }
+        // Text not found — render as images
+        toast('PDF images mein convert ho raha hai...','in');
+        const canvas=document.createElement('canvas');
+        const ctx=canvas.getContext('2d');
+        const maxImgPages=Math.min(pdf.numPages,5);
+        for(let i=1;i<=maxImgPages;i++){
+          const page=await pdf.getPage(i);
+          const vp=page.getViewport({scale:1.5});
+          canvas.width=vp.width;
+          canvas.height=vp.height;
+          await page.render({canvasContext:ctx,viewport:vp}).promise;
+          PDF_IMAGES.push(canvas.toDataURL('image/jpeg',0.7));
+        }
+        if(PDF_IMAGES.length>0){
+          CONTENT='PDF_IMAGES_MODE';
+          toast('PDF ready as images! ✅','ok');
+        } else {
+          toast('PDF read nahi hua! Text paste karein.','er');
+        }
+        return;
+      }catch(err){
+        console.log('PDF.js error:',err);
+      }
+    }
+    // Final fallback — read as text
+    const r=new FileReader();
+    r.onload=e=>{
+      CONTENT=e.target.result.substring(0,6000);
+      toast(CONTENT.length>50?'File ready! ✅':'PDF text nahi mila! Text paste karein.',CONTENT.length>50?'ok':'er');
+    };
+    r.readAsText(f);
+  } else {
+    const r=new FileReader();
+    r.onload=e=>{CONTENT=e.target.result.substring(0,6000);toast('File ready! ✅','ok')};
+    r.readAsText(f);
+  }
+}
+function remFile(){CONTENT='';fi.value='';document.getElementById('fp').classList.remove('on');dz.style.display='block'}
+
+// SCANNER
+function handleScan(inp){
+  const files=Array.from(inp.files);
+  if(PAGES.length+files.length>20)return toast('Max 20 pages!','er');
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{PAGES.push(e.target.result);renderScan()};r.readAsDataURL(f)});
+  inp.value='';
+}
+function renderScan(){
+  document.getElementById('scnt').textContent=PAGES.length+' / 20 pages scanned';
+  document.getElementById('sprev').innerHTML=PAGES.map(s=>'<img src="'+s+'" class="sth"/>').join('');
+  document.getElementById('clrs').style.display=PAGES.length>0?'block':'none';
+}
+function clrScan(){PAGES=[];renderScan()}
+
+// DIFFICULTY
+function setD(btn){
+  document.querySelectorAll('.db').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');DIFF=btn.dataset.d;
+}
+
+// CAN QUIZ
+function canQ(){
+  if(!UD)return false;
+  const now=new Date();
+  const ip=UD.plan==='paid'&&UD.paid_until&&new Date(UD.paid_until)>now;
+  if(ip)return true;
+  const it=UD.plan==='trial'&&UD.trial_end&&new Date(UD.trial_end)>now;
+  if(!it)return false;
+  const today=now.toDateString();
+  const last=UD.last_quiz_date?new Date(UD.last_quiz_date).toDateString():null;
+  const cnt=last===today?(UD.daily_count||0):0;
+  return cnt<C.TLIMIT;
+}
+
+// GENERATE
+async function genQuiz(){
+  if(!canQ()){
+    const now=new Date();
+    const it=UD?.plan==='trial'&&UD.trial_end&&new Date(UD.trial_end)>now;
+    if(!it){showPay();return}
+    toast('Daily limit reached! Come back tomorrow or upgrade 😊','er');return;
+  }
+  let cnt='';
+  let isImageMode=false;
+  if(MODE==='pdf'){
+    if(CONTENT==='PDF_IMAGES_MODE'){
+      isImageMode=true;
+      cnt='PDF_IMAGES_MODE';
+    } else {
+      cnt=CONTENT;
+    }
+  }
+  else if(MODE==='text')cnt=document.getElementById('ti').value.trim();
+  else if(MODE==='topic')cnt='[TOPIC]: '+document.getElementById('toi').value.trim();
+  else if(MODE==='scan'){
+    if(PAGES.length===0)return toast('Please scan at least one page!','er');
+    isImageMode=true;
+    cnt='SCANNED_IMAGES';
+  }
+  if(!cnt||cnt.length<10)return toast('Please add your content first!','er');
+  const qn=document.getElementById('qn').value;
+  const lang=document.getElementById('ql').value;
+  document.getElementById('gbtn').disabled=true;
+  document.getElementById('ld').classList.add('on');
+  document.getElementById('qw').classList.remove('on');
+  DONE=false;
+  const msgs=['Reading your content...','Generating questions...','Creating answer options...','Final review...'];
+  let mi=0;
+  const lt=setInterval(()=>{document.getElementById('ltxt').textContent=msgs[mi%msgs.length];mi++},1400);
+  const dm={easy:'EASY — direct facts, simple recall.',medium:'MEDIUM — understanding and inference.',hard:'HARD — deep analysis, tricky options.'};
+  const prompt=`Generate exactly ${qn} multiple choice questions.
+DIFFICULTY: ${DIFF.toUpperCase()} — ${dm[DIFF]}
+LANGUAGE: Write ALL questions and options in ${lang} only.
+${cnt.startsWith('[TOPIC]')?'TOPIC: '+cnt.replace('[TOPIC]: ',''):'CONTENT:\n"""\n'+cnt.substring(0,4000)+'\n"""'}
+Return ONLY valid JSON array:
+[{"question":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correct":"A","explanation":"..."}]
+Rules: exactly ${qn} questions, 4 options, correct is A/B/C/D, explanation in ${lang}.`;
+
+  // Build request body
+  let reqBody;
+  if(isImageMode){
+    // Send images to Gemini Vision
+    const imgSource=cnt==='PDF_IMAGES_MODE'?PDF_IMAGES:PAGES;
+    const imgParts=imgSource.slice(0,5).map(p=>({
+      inline_data:{
+        mime_type:'image/jpeg',
+        data:p.split(',')[1]
+      }
+    }));
+    const textPart={text:`Read the text from these scanned book pages and generate exactly ${qn} multiple choice questions.\nDIFFICULTY: ${DIFF.toUpperCase()} — ${dm[DIFF]}\nLANGUAGE: Write ALL questions and options in ${lang} only.\nReturn ONLY valid JSON array:\n[{"question":"...","options":["A) ...","B) ...","C) ...","D) ..."],"correct":"A","explanation":"..."}]\nRules: exactly ${qn} questions, 4 options, correct is A/B/C/D, explanation in ${lang}.`};
+    reqBody=JSON.stringify({contents:[{parts:[...imgParts,textPart]}]});
+  } else {
+    reqBody=JSON.stringify({contents:[{parts:[{text:prompt}]}]});
+  }
+  try{
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+C.GK,{method:'POST',headers:{'Content-Type':'application/json'},body:reqBody});
+    const data=await res.json();
+    clearInterval(lt);
+    if(data.error)throw new Error(data.error.message);
+    const raw=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    const cl=raw.replace(/```json|```/g,'').trim();
+    const js=cl.substring(cl.indexOf('['),cl.lastIndexOf(']')+1);
+    QS=JSON.parse(js);
+    if(!Array.isArray(QS)||!QS.length)throw new Error('Invalid response');
+    await updUsage();
+    renderQ(lang);
+  }catch(e){
+    clearInterval(lt);
+    toast('Error: '+e.message+'. Please try again!','er');
+    document.getElementById('gbtn').disabled=false;
+  }finally{document.getElementById('ld').classList.remove('on')}
+}
+async function updUsage(){
+  if(!UD)return;
+  const now=new Date();
+  const today=now.toDateString();
+  const last=UD.last_quiz_date?new Date(UD.last_quiz_date).toDateString():null;
+  UD.daily_count=last===today?(UD.daily_count||0)+1:1;
+  UD.last_quiz_date=now.toISOString();
+  try{await SB.q('/rest/v1/users?id=eq.'+CU.id,'PATCH',{daily_count:UD.daily_count,last_quiz_date:UD.last_quiz_date})}catch(e){}
+  const ip=UD.plan==='paid'&&UD.paid_until&&new Date(UD.paid_until)>now;
+  if(!ip)renderTries(Math.max(0,C.TLIMIT-UD.daily_count));
+}
+
+// RENDER QUIZ
+function renderQ(lang){
+  ANS={};DONE=false;
+  const b=document.getElementById('dbadge');
+  b.textContent=DIFF.charAt(0).toUpperCase()+DIFF.slice(1);
+  b.className='qbadge '+DIFF;
+  document.getElementById('lbadge').textContent=lang;
+  document.getElementById('cbadge').textContent=QS.length+' Questions';
+  document.getElementById('pf').style.width='0%';
+  const con=document.getElementById('qcon');con.innerHTML='';
+  const L=['A','B','C','D'];
+  QS.forEach((q,i)=>{
+    const ops=q.options.map((o,oi)=>{
+      const l=L[oi],t=o.replace(/^[A-D]\)\s*/,'');
+      return `<div class="opt" id="o-${i}-${l}" onclick="selOpt(${i},'${l}')"><div class="ol">${l}</div><div class="ot">${t}</div></div>`;
+    }).join('');
+    con.innerHTML+='<div class="qcard" style="animation-delay:'+i*0.04+'s"><div class="qn">Question '+(i+1)+' / '+QS.length+'</div><div class="qt">'+q.question+'</div><div class="opts">'+ops+'</div><div class="exp" id="ex-'+i+'"><strong>💡 Explanation:</strong> '+q.explanation+'</div></div>';
+  });
+  document.getElementById('scard').classList.remove('on');
+  document.getElementById('ckbtn').classList.add('on');
+  document.getElementById('qw').classList.add('on');
+  document.getElementById('gbtn').disabled=false;
+  document.getElementById('qw').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function selOpt(qi,l){
+  if(DONE)return;
+  // Only remove 'sel' from options of THIS question
+  ['A','B','C','D'].forEach(x=>{
+    const el=document.getElementById('o-'+qi+'-'+x);
+    if(el) el.classList.remove('sel','cor','wrg');
+  });
+  const sel=document.getElementById('o-'+qi+'-'+l);
+  if(sel) sel.classList.add('sel');
+  ANS[qi]=l;
+  document.getElementById('pf').style.width=(Object.keys(ANS).length/QS.length*100)+'%';
+}
+async function checkAll(){
+  if(Object.keys(ANS).length<QS.length)return toast('Please answer all '+QS.length+' questions first!','er');
+  DONE=true;let cor=0;
+  QS.forEach((q,i)=>{
+    const s=ANS[i],c=q.correct.toUpperCase();
+    ['A','B','C','D'].forEach(l=>{
+      const el=document.getElementById('o-'+i+'-'+l);
+      if(!el)return;
+      el.style.cursor='default';
+      if(l===c)el.classList.add('cor');
+      else if(l===s&&s!==c)el.classList.add('wrg');
+      else el.classList.remove('sel');
+    });
+    document.getElementById('ex-'+i)?.classList.add('on');
+    if(s===c)cor++;
+  });
+  const pct=Math.round(cor/QS.length*100),wrg=QS.length-cor;
+  document.getElementById('scor').textContent=cor;
+  document.getElementById('swrg').textContent=wrg;
+  document.getElementById('spct').textContent=pct+'%';
+  const msgs=[[90,'Outstanding! 🎉','Expert level performance!'],[70,'Well Done! 👏','A little more practice needed!'],[50,'Keep Going! 💪','Put in more effort!'],[0,'Keep Trying! 📚','Review the content and try again!']];
+  const [,t,m]=msgs.find(([mn])=>pct>=mn);
+  document.getElementById('stit').textContent=t;
+  document.getElementById('smsg').textContent=m;
+  document.getElementById('scirc').style.strokeDashoffset=238.8-(pct/100)*238.8;
+  document.getElementById('pf').style.width='100%';
+  document.getElementById('ckbtn').classList.remove('on');
+  document.getElementById('scard').classList.add('on');
+  // Show student name in result
+  const rs=document.getElementById('result-student');
+  if(rs&&UD){
+    const name=UD.name||'Student';
+    rs.innerHTML=`👤 <strong>${name}</strong> &nbsp;|&nbsp; ${DIFF.charAt(0).toUpperCase()+DIFF.slice(1)} Level`;
+  }
+  await saveH(pct,cor,wrg);
+  document.getElementById('scard').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function saveH(pct,cor,wrg){
+  if(!CU)return;
+  const top=MODE==='topic'?document.getElementById('toi').value:'Uploaded Content';
+  const entry={
+    user_id:CU.id,
+    topic:top||'Quiz',
+    difficulty:DIFF,
+    language:document.getElementById('ql').value,
+    score_pct:pct,
+    correct:cor,
+    wrong:wrg,
+    total:QS.length,
+    created_at:new Date().toISOString()
+  };
+  try{
+    await SB.q('/rest/v1/quiz_history','POST',entry);
+  }catch(e){
+    // Try without user_id if foreign key error
+    try{
+      delete entry.user_id;
+      entry.user_email=CU.email;
+      await SB.q('/rest/v1/quiz_history','POST',entry);
+    }catch(e2){console.log('History save failed:',e2)}
+  }
+}
+function resetQ(){
+  QS=[];ANS={};DONE=false;
+  document.getElementById('qw').classList.remove('on');
+  document.getElementById('scard').classList.remove('on');
+  document.getElementById('ckbtn').classList.add('on');
+  document.getElementById('pf').style.width='0%';
+  document.getElementById('gbtn').disabled=false;
+  document.getElementById('ld').classList.remove('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// HISTORY
+async function loadHist(){
+  if(!CU)return;
+  const list=document.getElementById('hlist');
+  list.innerHTML='<div class="empty"><div class="ei">⏳</div>Loading...</div>';
+  try{
+    const rows=await SB.q('/rest/v1/quiz_history?user_id=eq.'+CU.id+'&order=created_at.desc&limit=50');
+    if(!rows||rows.length===0){list.innerHTML='<div class="empty"><div class="ei">📭</div><p>No history yet!<br/>Take your first quiz 😊</p></div>';return}
+    list.innerHTML=rows.map(r=>{
+      const cls=r.score_pct>=70?'hi':r.score_pct>=40?'mi':'lo';
+      const d=new Date(r.created_at).toLocaleDateString();
+      const dc=r.difficulty==='easy'?'var(--ok)':r.difficulty==='medium'?'var(--warn)':'var(--err)';
+      return '<div class="hcard"><div class="hsco '+cls+'">'+r.score_pct+'%</div><div class="hi2"><div class="htop">'+r.topic+'</div><div class="hme">'+d+' · '+r.correct+'/'+r.total+' correct · '+r.language+'</div></div><span class="hbdg" style="background:rgba(0,0,0,0.2);color:'+dc+';border:1px solid '+dc+'40">'+r.difficulty+'</span></div>';
+    }).join('');
+  }catch(e){list.innerHTML='<div class="empty"><div class="ei">❌</div><p>Could not load history</p></div>'}
+}
+
+// PAYMENT
+function toggleProfile(){
+  const d=document.getElementById('profile-dropdown');
+  d.style.display=d.style.display==='none'?'block':'none';
+}
+// Close profile on outside click
+document.addEventListener('click',e=>{
+  const pd=document.getElementById('profile-dropdown');
+  const pi=document.getElementById('profile-icon');
+  if(pd&&pi&&!pd.contains(e.target)&&!pi.contains(e.target)){
+    pd.style.display='none';
+  }
+});
+function showPay(){document.getElementById('pmo').classList.add('on')}
+function hidePay(){document.getElementById('pmo').classList.remove('on')}
+function doPay(){toast('Payment gateway coming soon! Enjoy your trial 😊','in');hidePay()}
+
+// TOAST
+function toast(msg,type='in'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast on '+type;
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3000);
+}
+
+// AUTO LOGIN
+(async()=>{
+  const tk=localStorage.getItem('pt');
+  if(tk)try{await loadDash(tk)}catch(e){go('pg-home')}
+  // Check if admin URL
+  if(window.location.hash==='#admin')showAdminLogin();
+})();
+
+// ══════════════════════════════
+// ADMIN PANEL
+// ══════════════════════════════
+const ADMIN_PASS='PadhAI@Admin2024';
+
+function showAdminLogin(){
+  document.getElementById('admin-overlay').style.display='flex';
+}
+function hideAdmin(){
+  document.getElementById('admin-overlay').style.display='none';
+}
+async function adminLogin(){
+  const p=document.getElementById('admin-pass-inp').value;
+  if(p!==ADMIN_PASS)return adminToast('Wrong password!','err');
+  document.getElementById('admin-login-box').style.display='none';
+  document.getElementById('admin-dashboard').style.display='block';
+  await loadAdminData();
+}
+async function loadAdminData(){
+  adminToast('Loading data...','info');
+  try{
+    // Total users
+    const users=await SB.q('/rest/v1/users?select=*&order=created_at.desc');
+    const total=users?users.length:0;
+    const now=new Date();
+    const paid=users?users.filter(u=>u.plan==='paid'&&u.paid_until&&new Date(u.paid_until)>now).length:0;
+    const trial=users?users.filter(u=>u.plan==='trial'&&u.trial_end&&new Date(u.trial_end)>now).length:0;
+    const expired=total-paid-trial;
+    document.getElementById('ad-total').textContent=total;
+    document.getElementById('ad-paid').textContent=paid;
+    document.getElementById('ad-trial').textContent=trial;
+    document.getElementById('ad-expired').textContent=expired;
+    // Revenue estimate
+    document.getElementById('ad-revenue').textContent='₹'+(paid*99);
+    // Today active
+    const today=now.toDateString();
+    const active=users?users.filter(u=>u.last_quiz_date&&new Date(u.last_quiz_date).toDateString()===today).length:0;
+    document.getElementById('ad-active').textContent=active;
+    // Quiz history
+    const hist=await SB.q('/rest/v1/quiz_history?select=*&order=created_at.desc&limit=5');
+    const hl=document.getElementById('ad-hist-list');
+    if(hist&&hist.length>0){
+      hl.innerHTML=hist.map(h=>`<div style="display:flex;align-items:center;gap:0.8rem;padding:0.6rem 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+        <div style="font-size:0.8rem;flex:1">${h.topic||'Quiz'}</div>
+        <div style="font-size:0.75rem;color:#94a3b8">${h.difficulty} • ${h.score_pct}%</div>
+        <div style="font-size:0.7rem;color:#64748b">${new Date(h.created_at).toLocaleDateString()}</div>
+      </div>`).join('');
+    } else {
+      hl.innerHTML='<p style="color:#64748b;font-size:0.8rem">No quiz history yet</p>';
+    }
+    // User list
+    const ul=document.getElementById('ad-user-list');
+    if(users&&users.length>0){
+      ul.innerHTML=users.slice(0,10).map(u=>{
+        const isPaid=u.plan==='paid'&&u.paid_until&&new Date(u.paid_until)>now;
+        const isActive=u.plan==='trial'&&u.trial_end&&new Date(u.trial_end)>now;
+        const status=isPaid?'Paid':isActive?'Trial':'Expired';
+        const color=isPaid?'#22c55e':isActive?'#f59e0b':'#ef4444';
+        return `<div style="display:flex;align-items:center;gap:0.8rem;padding:0.6rem 0;border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap">
+          <div style="flex:1;min-width:150px">
+            <div style="font-size:0.82rem;font-weight:600">${u.name||'User'}</div>
+            <div style="font-size:0.7rem;color:#64748b">${u.email||''}</div>
+          </div>
+          <span style="font-size:0.7rem;font-weight:700;color:${color};background:${color}20;padding:0.2rem 0.6rem;border-radius:50px">${status}</span>
+        </div>`;
+      }).join('');
+    }
+    adminToast('Data loaded! ✅','ok');
+  }catch(e){
+    adminToast('Error: '+e.message,'err');
+  }
+}
+
+// Registration & Renewal control
+async function toggleReg(){
+  const btn=document.getElementById('reg-btn');
+  const current=btn.dataset.state==='on';
+  btn.dataset.state=current?'off':'on';
+  btn.textContent=current?'🔴 Registration OFF':'🟢 Registration ON';
+  btn.style.background=current?'rgba(239,68,68,0.15)':'rgba(34,197,94,0.15)';
+  adminToast('Registration '+(current?'disabled':'enabled')+'!',current?'err':'ok');
+}
+async function toggleRenew(){
+  const btn=document.getElementById('renew-btn');
+  const current=btn.dataset.state==='on';
+  btn.dataset.state=current?'off':'on';
+  btn.textContent=current?'🔴 Renewal OFF':'🟢 Renewal ON';
+  btn.style.background=current?'rgba(239,68,68,0.15)':'rgba(34,197,94,0.15)';
+  adminToast('Renewal '+(current?'disabled':'enabled')+'!',current?'err':'ok');
+}
+
+function adminToast(msg,type){
+  const t=document.getElementById('admin-toast');
+  t.textContent=msg;
+  t.className='admin-toast show '+type;
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+
+<!-- ADMIN OVERLAY -->
+<div id="admin-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:999;overflow-y:auto;padding:1rem">
+  <style>
+    .admin-toast{position:fixed;bottom:1rem;right:1rem;padding:0.7rem 1.2rem;border-radius:10px;font-size:0.8rem;font-family:'Inter',sans-serif;opacity:0;transform:translateY(20px);transition:all 0.3s;z-index:9999}
+    .admin-toast.show{opacity:1;transform:translateY(0)}
+    .admin-toast.ok{background:#14532d;color:#22c55e;border:1px solid #22c55e40}
+    .admin-toast.err{background:#450a0a;color:#ef4444;border:1px solid #ef444440}
+    .admin-toast.info{background:#1e1b4b;color:#818cf8;border:1px solid #818cf840}
+    .acard{background:#0f0f1a;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.2rem;margin-bottom:1rem}
+    .astat{background:#0f0f1a;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1rem;text-align:center}
+    .astat .n{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#a78bfa,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .astat .l{font-size:0.7rem;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-top:0.2rem}
+    .abtn{padding:0.6rem 1.2rem;border-radius:9px;border:none;font-family:'Inter',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;transition:all 0.2s}
+  </style>
+
+  <!-- LOGIN BOX -->
+  <div id="admin-login-box" style="max-width:350px;margin:5rem auto;background:#0f0f1a;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:2rem;text-align:center">
+    <div style="font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,#a78bfa,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.3rem">PadhAI Admin</div>
+    <div style="color:#64748b;font-size:0.8rem;margin-bottom:1.5rem">Secure Access Only</div>
+    <input id="admin-pass-inp" type="password" placeholder="Admin Password" style="width:100%;background:#050508;border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:0.75rem 1rem;color:#f1f5f9;font-family:'Inter',sans-serif;font-size:0.9rem;outline:none;margin-bottom:0.8rem"/>
+    <button onclick="adminLogin()" style="width:100%;padding:0.85rem;background:linear-gradient(135deg,#7c3aed,#5b21b6);border:none;border-radius:9px;color:#fff;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer">Login →</button>
+    <button onclick="hideAdmin();window.location.hash=''" style="margin-top:0.8rem;background:none;border:none;color:#64748b;font-size:0.75rem;cursor:pointer">← Back to Website</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="admin-dashboard" style="display:none;max-width:700px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem">
+      <div style="font-size:1.3rem;font-weight:900;color:#f1f5f9">📊 Admin Dashboard</div>
+      <div style="display:flex;gap:0.5rem">
+        <button onclick="loadAdminData()" class="abtn" style="background:rgba(124,58,237,0.15);color:#a78bfa">🔄 Refresh</button>
+        <button onclick="hideAdmin();window.location.hash=''" class="abtn" style="background:rgba(255,255,255,0.06);color:#94a3b8">← Exit</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-bottom:1rem">
+      <div class="astat"><div class="n" id="ad-total">-</div><div class="l">Total Users</div></div>
+      <div class="astat"><div class="n" id="ad-paid" style="-webkit-text-fill-color:#22c55e">-</div><div class="l">Paid Users</div></div>
+      <div class="astat"><div class="n" id="ad-revenue" style="-webkit-text-fill-color:#f59e0b">-</div><div class="l">Revenue Est.</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-bottom:1rem">
+      <div class="astat"><div class="n" id="ad-trial" style="-webkit-text-fill-color:#f59e0b">-</div><div class="l">Trial Users</div></div>
+      <div class="astat"><div class="n" id="ad-expired" style="-webkit-text-fill-color:#ef4444">-</div><div class="l">Expired</div></div>
+      <div class="astat"><div class="n" id="ad-active" style="-webkit-text-fill-color:#22c55e">-</div><div class="l">Active Today</div></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="acard">
+      <div style="font-size:0.85rem;font-weight:700;margin-bottom:1rem;color:#f1f5f9">⚙️ Website Controls</div>
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+        <button id="reg-btn" data-state="on" onclick="toggleReg()" class="abtn" style="background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3)">🟢 Registration ON</button>
+        <button id="renew-btn" data-state="on" onclick="toggleRenew()" class="abtn" style="background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3)">🟢 Renewal ON</button>
+      </div>
+      <p style="font-size:0.7rem;color:#475569;margin-top:0.8rem">Click to toggle — controls new signups and renewals</p>
+    </div>
+
+    <!-- RECENT HISTORY -->
+    <div class="acard">
+      <div style="font-size:0.85rem;font-weight:700;margin-bottom:1rem;color:#f1f5f9">📝 Recent Quizzes</div>
+      <div id="ad-hist-list"></div>
+    </div>
+
+    <!-- USER LIST -->
+    <div class="acard">
+      <div style="font-size:0.85rem;font-weight:700;margin-bottom:1rem;color:#f1f5f9">👥 Recent Users (Last 10)</div>
+      <div id="ad-user-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-toast" id="admin-toast"></div>
+
+</body>
+</html>
